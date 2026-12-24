@@ -1,6 +1,6 @@
 # FlapAlerted, HEADSCARF175 version
 
-This is a modified version of [FlapAlerted by Kioubit](https://github.com/Kioubit/FlapAlerted), based on v4.6.0.
+This is a modified version of [FlapAlerted by Kioubit](https://github.com/Kioubit/FlapAlerted), based on v4.6.0 plus the commits after it up to `99a4c3b` (2026-10-22).
 It is the source code of the program running at https://flap.headscarf175.net and https://flap.headscarf175.dn42.
 
 Changed by HEADSCARF175 (AS4242420842) on 2026-12-25:
@@ -186,12 +186,12 @@ See the command line help for required arguments.
 To enable this module, add the following tag to the `MODULES` variable in the `Makefile`: `mod_roaFilter`
 ***
 
+### Installation
+The GitHub repository contains pre-built binaries in the releases section as well as docker images via the GitHub container registry.
+
 ### Building
-
 #### Manually
-
 Install Go, then build using `make release`. The binary will be placed in the `bin/` directory.
 
 #### Docker
-
 Clone this repository and run `docker build .` to generate a docker image.
