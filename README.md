@@ -1,3 +1,24 @@
+# FlapAlerted, HEADSCARF175 version
+
+This is a modified version of [FlapAlerted by Kioubit](https://github.com/Kioubit/FlapAlerted), based on v4.6.0.
+It is the source code of the program running at https://flap.headscarf175.net and https://flap.headscarf175.dn42.
+
+Changed by HEADSCARF175 (AS4242420842) on 2026-12-25:
+
+- New web pages in `modules/httpAPI/www`. The gauge and the gauge-only view were removed.
+- `modules/roaFilter` builds again with the v4.6.0 module interface.
+
+To build the version we run: `make release MODULES=disable_mod_script,mod_roaFilter`
+
+To rebuild the web pages first: `cd modules/httpAPI/www && npm ci && npm run build`
+
+FlapAlerted and these changes are licensed under the GNU AGPL-3.0, see `LICENSE`.
+The Atkinson Hyperlegible fonts in `modules/httpAPI/www/src/fonts` are under the SIL Open Font License, see `OFL.txt` there.
+
+The original README follows.
+
+---
+
 # FlapAlerted
 
 <h3>Receives BGP Update messages by peering with your BGP daemon. Detects path changes and BGP flapping events.</h3>

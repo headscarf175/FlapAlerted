@@ -6,12 +6,10 @@ export function toTimeElapsed(secondsIn) {
     const hours = Math.floor((secondsIn % secondsDay) / secondsHour).toString().padStart(2, "0");
     const minutes = Math.floor((secondsIn % secondsHour) / secondsMinute).toString().padStart(2, "0");
     const seconds = Math.floor(secondsIn % secondsMinute).toString().padStart(2, "0");
-    let result = "";
     if (days !== 0) {
-        result += `${days}d `;
+        return `${days}d ${Number(hours)}h`;
     }
-    result += `${hours}:${minutes}:${seconds}`;
-    return result;
+    return `${hours}:${minutes}:${seconds}`;
 }
 
 export function getRelativeTime(dateInput) {
@@ -43,13 +41,13 @@ const trillion = billion * 1000;
 
 export function truncateRouteChanges(routeChanges) {
     if (routeChanges < million) {
-        return routeChanges;
+        return Number(routeChanges).toLocaleString();
     } else if (routeChanges >= million && routeChanges < billion) {
-        return `${Number(routeChanges / million).toFixed(3)} million`;
+        return `${Number(routeChanges / million).toFixed(1)}M`;
     } else if (routeChanges >= billion && routeChanges < trillion) {
-        return `${Number(routeChanges / billion).toFixed(3)} billion`;
+        return `${Number(routeChanges / billion).toFixed(1)}B`;
     } else if (routeChanges >= trillion) {
-        return `${Number(routeChanges / trillion).toFixed(2)} trillion`;
+        return `${Number(routeChanges / trillion).toFixed(1)}T`;
     }
     return routeChanges;
 }

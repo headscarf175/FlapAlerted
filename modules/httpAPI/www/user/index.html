@@ -2,42 +2,41 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>FlapAlerted - User defined</title>
+    <title>Watch a prefix, HEADSCARF175</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../src/user/user.css">
+    <link rel="icon" href="../src/favicon.svg" type="image/svg+xml">
     <script type="module" src="../src/user/user.js"></script>
 </head>
-
 <body>
-<div id="loading-screen">
-    <div class="loader"></div>
+<div class="wrap">
+<header class="masthead">
+  <a class="brand" href="https://headscarf175.net/" data-dn42="https://headscarf175.dn42/"><svg viewBox="0 0 64 32" aria-hidden="true"><path fill="var(--navy)" d="M0 0h64L32 32z"/><path fill="var(--raspberry)" d="M16 0l8 8-8 8-8-8zM48 0l8 8-8 8-8-8z"/><path fill="var(--marigold)" d="M32 0l8 8-8 8-8-8z"/><path fill="var(--sky)" d="M24 8l8 8-8 8-8-8zM40 8l8 8-8 8-8-8z"/><path fill="var(--cobalt)" d="M32 16l8 8-8 8-8-8z"/></svg>HEADSCARF175 flaps</a>
+  <nav aria-label="Main">
+    <a href="https://headscarf175.net/" data-dn42="https://headscarf175.dn42/">About the network</a>
+    <a href="https://lg.headscarf175.net/" data-dn42="https://lg.headscarf175.dn42/">Looking glass</a>
+  </nav>
+</header>
+<main>
+<p class="error" id="connectionLost" hidden>Connection lost. Trying again.</p>
+<p class="error" id="noBGPFeeds" hidden>No BGP feeds are connected, so there is nothing to show.</p>
+<p class="error" id="error" hidden></p>
+<div id="mainInfo">
+  <h1 id="prefix">Connecting</h1>
+  <dl class="figures">
+    <div><dt>Changes so far</dt><dd id="totalChanges">...</dd></div>
+    <div><dt>Paths</dt><dd><a id="prefixLink" href="#">View report</a></dd></div>
+  </dl>
+  <section>
+    <h2 class="head">Route changes per second</h2>
+    <div class="chart tall"><canvas id="chartRouteChange" role="img" aria-label="Route changes per second for this prefix"></canvas></div>
+    <p class="hint">We only watch this prefix while someone has this page open.</p>
+  </section>
 </div>
-
-<div class="main-container">
-    <h2 id="mainHeading">FlapAlerted - User defined prefix</h2>
-    <div class="error-banner d-none" id="connectionLost">
-        <p>Connection lost</p>
-    </div>
-    <div class="error-banner d-none" id="error"></div>
-    <div class="error-banner d-none" id="noBGPFeeds">
-        <p>No BGP feeds are connected to this instance</p>
-    </div>
-    <div id="mainInfo">
-        <div>
-            <span id="prefix"></span>
-            <a id="prefixLink" target="_blank" href="#">View paths</a>
-        </div>
-        <div id="totalChanges"></div>
-        <div class="chartContainer">
-            <canvas id="chartRouteChange"></canvas>
-        </div>
-        <div id="infoBox">
-            <div>This prefix is only monitored as long as this tab is kept open by at least one user.</div>
-            <a href="../">Back to the main page</a>
-        </div>
-
-    </div>
+</main>
+<footer class="foot">
+  <div><a href="../">All route flaps</a></div>
+  <p>A modified <a href="https://github.com/Kioubit/FlapAlerted">FlapAlerted</a>, <a href="%VITE_SOURCE_URL%">source code</a> under the AGPL-3.0</p>
+</footer>
 </div>
-
 </body>
 </html>

@@ -2,188 +2,107 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>FlapAlerted</title>
+    <title>Route flaps, HEADSCARF175</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="src/dashboard.css">
+    <link rel="icon" href="src/favicon.svg" type="image/svg+xml">
     <script type="module" src="src/dashboard.js"></script>
 </head>
-
 <body>
-<div id="loading-screen">
-    <div class="loader"></div>
+<div class="wrap">
+<header class="masthead">
+  <a class="brand" href="https://headscarf175.net/" data-dn42="https://headscarf175.dn42/"><svg viewBox="0 0 64 32" aria-hidden="true"><path fill="var(--navy)" d="M0 0h64L32 32z"/><path fill="var(--raspberry)" d="M16 0l8 8-8 8-8-8zM48 0l8 8-8 8-8-8z"/><path fill="var(--marigold)" d="M32 0l8 8-8 8-8-8z"/><path fill="var(--sky)" d="M24 8l8 8-8 8-8-8zM40 8l8 8-8 8-8-8z"/><path fill="var(--cobalt)" d="M32 16l8 8-8 8-8-8z"/></svg>HEADSCARF175 flaps</a>
+  <nav aria-label="Main">
+    <a href="https://headscarf175.net/" data-dn42="https://headscarf175.dn42/">About the network</a>
+    <a href="https://lg.headscarf175.net/" data-dn42="https://lg.headscarf175.dn42/">Looking glass</a>
+  </nav>
+</header>
+<main>
+<p class="error" id="connectionLost" hidden>Connection lost. Trying again.</p>
+<p class="error" id="noBGPFeeds" hidden>No BGP feeds are connected, so there is nothing to show.</p>
+<h1>Route flaps</h1>
+<dl class="figures">
+  <div><dt>Flapping now</dt><dd id="figFlapping">...</dd></div>
+  <div><dt>Route changes</dt><dd id="figRate" title="Average over the last 250 seconds, leaving out the busiest tenth">...</dd></div>
+  <div><dt>Routes watched</dt><dd id="figRoutes">...</dd></div>
+  <div><dt>BGP feeds</dt><dd><button class="link" id="openSessions">...</button></dd></div>
+</dl>
+
+<section class="split">
+  <div>
+    <div class="head">
+      <div class="switch">
+        <button data-view="prefixes" aria-pressed="true">Prefixes</button>
+        <button data-view="peers" aria-pressed="false">Peers</button>
+      </div>
+      <label class="check"><input id="hideQuiet" type="checkbox"> Hide quiet ones</label>
+    </div>
+    <div class="list" tabindex="0" role="region" aria-label="Flapping prefixes and peers">
+      <table id="prefixes">
+        <thead><tr><th scope="col">Prefix</th><th scope="col" class="num">For</th><th scope="col" class="num">Changes</th><th scope="col" class="num">Now</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <table id="peers" hidden>
+        <thead><tr><th scope="col">Peer</th><th scope="col" class="num">Last hour</th><th scope="col" class="num">Now</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="under"><button class="link" id="openHistory">Past flaps</button></p>
+  </div>
+  <div>
+    <h2 class="head">Route changes per second</h2>
+    <div class="chart tall"><canvas id="chartChanges" role="img" aria-label="Route changes per second over the last few minutes"></canvas></div>
+  </div>
+</section>
+
+<section class="split">
+  <div>
+    <h2 class="head">Prefixes changing</h2>
+    <div class="chart"><canvas id="chartActive" role="img" aria-label="Prefixes changing over the last few minutes"></canvas></div>
+  </div>
+  <div>
+    <h2 class="head">Routes watched</h2>
+    <div class="chart"><canvas id="chartRoutes" role="img" aria-label="Routes watched over the last few minutes"></canvas></div>
+  </div>
+</section>
+
+<section class="split">
+  <form class="lookup" id="trackForm" action="user/">
+    <label for="trackPrefix">Watch a prefix live</label>
+    <div><input id="trackPrefix" name="prefix" placeholder="172.20.0.0/24" required><button class="btn">Watch</button></div>
+    <p class="hint" id="trackOff" hidden>Turned off on this server.</p>
+  </form>
+  <form class="lookup" id="peerForm">
+    <label for="peerAsn">Look up a peer</label>
+    <div><input id="peerAsn" name="asn" inputmode="numeric" pattern="[0-9]+" title="An AS number, digits only" placeholder="4242420842" required><button class="btn">Look up</button></div>
+  </form>
+</section>
+</main>
+<footer class="foot">
+  <div><span id="criteria"></span></div>
+  <p>A modified <a href="https://github.com/Kioubit/FlapAlerted">FlapAlerted</a><span id="version"></span>, <a href="%VITE_SOURCE_URL%">source code</a> under the AGPL-3.0</p>
+</footer>
 </div>
 
-<div class="main-container">
-    <h2 id="mainHeading">FlapAlerted</h2>
-    <div class="error-banner d-none" id="connectionLost">
-        <p>Connection lost</p>
-    </div>
-    <div class="error-banner d-none" id="noBGPFeeds">
-        <p>No BGP feeds are connected to this instance</p>
-    </div>
-    <div id="grid-container-main">
-        <div id="justgage"></div>
-        <div id="prefixTableBox">
-            <table id="tablePrefixes">
-                <thead>
-                <tr>
-                    <th class="toggle-view-btn" title="Switch to Peers view">Prefix <span class="toggle-view-icon">⇄</span></th>
-                    <th>Duration</th>
-                    <th>Route Changes</th>
-                    <th>Rate</th>
-                </tr>
-                </thead>
-                <tbody id="prefixTableBody">
-                <tr>
-                    <td colspan="4" class="text-center">...</td>
-                </tr>
-                </tbody>
-            </table>
-            <table id="tablePeers" class="d-none">
-                <thead>
-                <tr>
-                    <th class="toggle-view-btn" title="Switch to Prefixes view">Peer ASN <span class="toggle-view-icon">⇄</span></th>
-                    <th>Avg Rate (60 min)</th>
-                    <th>Rate</th>
-                </tr>
-                </thead>
-                <tbody id="peersTableBody">
-                <tr>
-                    <td colspan="3" class="text-center">...</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-    <div id="grid-container-charts">
-        <div class="chartContainer">
-            <canvas id="chartFlapCount"></canvas>
-        </div>
-        <div class="chartContainer">
-            <canvas id="chartRoute"></canvas>
-        </div>
-        <div class="chartContainer">
-            <canvas id="chartImportCount"></canvas>
-        </div>
-    </div>
-    <div class="footer">
-        <div class="footer-grid">
-            <div>
-                <div class="footer-label">Current settings</div>
-                <div class="footer-value"><span id="info">N/A</span></div>
-            </div>
-            <div>
-                <div class="footer-label">Average route changes value</div>
-                <div class="footer-value">90th percentile average over the last 250 seconds, shown as overall route changes per second.</div>
-            </div>
-            <div>
-                <div class="footer-label">Info</div>
-                <div>Connected BGP feeds:&nbsp;<span class="footer-value" id="sessionCount">...</span> <button id="sessionCountLink" class="styled-btn square secondary">View</button></div>
-                <div>
-                    <a href="https://github.com/Kioubit/FlapAlerted/" title="Source Code">FlapAlerted<span id="version"></span></a></div>
-            </div>
-        </div>
-    </div>
-    <div class="controls-section">
-        <div class="controls-grid">
-            <div id="peerLookup" class="styledForm">
-                <div class="title">Peer ASN lookup</div>
-                <form action="user/" method="GET">
-                    <input type="number" name="asn" placeholder="Enter ASN" required>
-                    <button type="submit" class="styled-btn">View</button>
-                </form>
-            </div>
-            <div id="userDefinedTracking" class="styledForm">
-                <div class="title">User-defined tracking</div>
-                <form action="user/" method="GET">
-                    <input type="text" name="prefix" placeholder="Enter prefix" required>
-                    <button type="submit" class="styled-btn" data-tooltip="This feature has been disabled on this instance">Track</button>
-                </form>
-            </div>
-            <div class="control-item">
-                <label>
-                    <input id="hideZeroRateEventsCheckbox" type="checkbox">
-                    Hide events with a rate of zero
-                </label>
-            </div>
-            <div class="control-item">
-                <button id="viewHistoricalEvents" class="styled-btn width-fit-content" data-tooltip="History module not configured">View event history</button>
-            </div>
-        </div>
-    </div>
-</div>
-<button id="gaugeOnlyToggle" class="styled-btn view-toggle">Gauge-only view</button>
-
-<dialog id="sessionsDialog">
-    <button id="closeSessionsDialog" class="styled-btn square float-right">Close</button>
-    <h2>Established Sessions</h2>
-
-    <div id="sessionsLoading" class="SessionsDialog-loading">
-        <p>Loading sessions...</p>
-        <div class="dialog-spinner"></div>
-    </div>
-
-    <div id="sessionsTableContainer" class="overflow-x-auto">
-        <table id="sessionsTable" class="SessionsDialog-table">
-            <thead>
-            <tr class="SessionsDialog-headerRow">
-                <th class="SessionsDialog-headerCell">Remote</th>
-                <th class="SessionsDialog-headerCell">Router ID</th>
-                <th class="SessionsDialog-headerCell">Hostname</th>
-                <th class="SessionsDialog-headerCell">Time Elapsed</th>
-                <th class="SessionsDialog-headerCell">Import Count</th>
-            </tr>
-            </thead>
-            <tbody id="sessionsTableBody"></tbody>
-            <tfoot>
-                <tr>
-                    <th colspan="4" class="SessionsDialog-bodyCell text-right">Total routes:</th>
-                    <th id="totalImportCount" class="SessionsDialog-bodyCell">0</th>
-                </tr>
-            </tfoot>
-        </table>
-    </div>
-    <p id="sessionsError" class="SessionsDialog-error"></p>
+<dialog id="sessionsDialog" aria-labelledby="sessionsTitle">
+  <div class="head"><h2 id="sessionsTitle">BGP feeds</h2><button class="btn muted" data-close>Close</button></div>
+  <p id="sessionsStatus" role="status"></p>
+  <div class="scroll"><table id="sessions">
+    <thead><tr><th scope="col">Router</th><th scope="col">Address</th><th scope="col" class="num">Up for</th><th scope="col" class="num">Routes</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
 </dialog>
-<dialog id="historicalDialog">
-    <button id="closeHistoricalDialog" class="styled-btn square float-right">Close</button>
-    <h2>Historical Flap Events</h2>
-
-    <div id="historicalLoading" class="historicalDialog-loading">
-        <p>Fetching historical data...</p>
-        <div class="dialog-spinner"></div>
-    </div>
-
-    <div id="historicalTableContainer" class="overflow-x-auto">
-        <table id="historicalTable" class="historicalDialog-table">
-            <thead>
-            <tr class="historicalDialog-headerRow">
-                <th class="historicalDialog-headerCell">Prefix</th>
-                <th class="historicalDialog-headerCell">Timestamp</th>
-                <th class="historicalDialog-headerCell">Rate/sec</th>
-                <th class="historicalDialog-headerCell">Action</th>
-            </tr>
-            </thead>
-            <tbody id="historicalTableBody"></tbody>
-        </table>
-    </div>
-    <label id="historicalToggleFullTimestampLabel">
-        <input type="checkbox" id="historicalToggleFullTimestamp">
-        Show full timestamps
-    </label>
-    <p id="historicalError" class="historicalDialog-error"></p>
+<dialog id="historyDialog" aria-labelledby="historyTitle">
+  <div class="head"><h2 id="historyTitle">Past flaps</h2><button class="btn muted" data-close>Close</button></div>
+  <p id="historyStatus" role="status"></p>
+  <div class="scroll"><table id="history">
+    <thead><tr><th scope="col">Prefix</th><th scope="col">Ended</th><th scope="col" class="num">Changes per second</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
 </dialog>
-<dialog id="peerHistoryDialog">
-    <button id="closePeerHistoryDialog" class="styled-btn square float-right">Close</button>
-    <button id="refreshPeerHistory" class="styled-btn square float-right">Refresh</button>
-    <h2>Rate History for peer: <span id="peerHistoryASN"></span></h2>
-    <div class="overflow-x-auto">
-        <div id="chartPeerHistoryContainer">
-            <canvas id="chartPeerHistory"></canvas>
-        </div>
-    </div>
-    <p id="peerHistoryDetails"></p>
-    <p id="peerHistoryStatus"></p>
+<dialog id="peerDialog" aria-labelledby="peerTitle">
+  <div class="head"><h2 id="peerTitle"></h2><button class="btn muted" data-close>Close</button></div>
+  <p id="peerStatus" role="status"></p>
+  <div class="chart" id="peerChartBox"><canvas id="chartPeer" role="img" aria-label="Route changes per second from this peer over the last hour"></canvas></div>
 </dialog>
 </body>
 </html>
