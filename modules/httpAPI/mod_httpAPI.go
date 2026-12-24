@@ -36,6 +36,7 @@ var (
 	gageMaxValue           = flag.Uint("httpGageMaxValue", 400, "HTTP dashboard Gage max value")
 	gageDisableDynamic     = flag.Bool("httpGageDisableDynamic", false, "Disable dynamic Gage max value based on session count")
 	maxUserDefinedMonitors = flag.Uint("httpMaxUserDefined", 5, "Maximum number of user-defined tracked prefixes. Use zero to disable")
+	maxStreams             = flag.Uint("httpMaxStreams", 500, "Maximum number of open dashboard statistics streams. Use zero for no limit")
 	explorerURLASN         = flag.String("httpASNExplorerURL", "", "URL template for an external ASN lookup explorer. '{asn}' is replaced with the ASN. Empty to disable")
 )
 
@@ -115,7 +116,8 @@ func (m *Module) startHTTPServer(ctx context.Context) {
 	s := &http.Server{
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       20 * time.Second,
-		Handler:           mux,
+		MaxHeaderBytes:    16 << 10,
+		Handler:           hardenMiddleware(mux),
 		BaseContext:       func(net.Listener) context.Context { return ctx },
 	}
 
@@ -158,6 +160,25 @@ func (m *Module) startHTTPServer(ctx context.Context) {
 	if err = s.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		m.logger.Error("Error running HTTP API server", "error", err)
 	}
+}
+
+// hardenMiddleware sets the security headers for every response and refuses methods the API does not use.
+func hardenMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		h.Set("Permissions-Policy", "camera=(), geolocation=(), microphone=()")
+		h.Set("Cross-Origin-Opener-Policy", "same-origin")
+
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			h.Set("Allow", "GET, HEAD")
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func requireAPIKeyWhenLimited(next http.HandlerFunc) http.HandlerFunc {

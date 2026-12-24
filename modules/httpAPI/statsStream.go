@@ -32,15 +32,16 @@ func (m *Module) getStatisticStream(w http.ResponseWriter, r *http.Request) {
 		return rc.SetWriteDeadline(time.Time{})
 	}
 
+	messageChan := make(chan []byte, 40)
+	if !m.addStream(messageChan) {
+		http.Error(w, "Too many open streams", http.StatusServiceUnavailable)
+		return
+	}
+
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache, no-transform")
 	w.Header().Set("X-Accel-Buffering", "no")
 	w.WriteHeader(http.StatusOK)
-
-	messageChan := make(chan []byte, 40)
-	m.clientMutex.Lock()
-	m.clients[messageChan] = struct{}{}
-	m.clientMutex.Unlock()
 
 	defer func() {
 		m.clientMutex.Lock()
@@ -85,6 +86,16 @@ func (m *Module) getStatisticStream(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+}
+
+func (m *Module) addStream(c chan []byte) bool {
+	m.clientMutex.Lock()
+	defer m.clientMutex.Unlock()
+	if *maxStreams != 0 && uint(len(m.clients)) >= *maxStreams {
+		return false
+	}
+	m.clients[c] = struct{}{}
+	return true
 }
 
 func (m *Module) streamServe(ctx context.Context) {

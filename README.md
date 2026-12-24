@@ -6,6 +6,7 @@ It is the source code of the program running at https://flap.headscarf175.net an
 Changed by HEADSCARF175 (AS4242420842) on 2026-12-25:
 
 - New web pages in `modules/httpAPI/www`. The gauge and the gauge-only view were removed.
+- Hardening in `modules/httpAPI`: stricter security headers, GET and HEAD only, a header size limit and a limit on open streams (`-httpMaxStreams`).
 - `modules/roaFilter` builds again with the v4.6.0 module interface.
 
 To build the version we run: `make release MODULES=disable_mod_script,mod_roaFilter`
